@@ -6,6 +6,8 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -41,5 +43,27 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Obras en las que este socio participa de la ganancia.
+     *
+     * @return BelongsToMany<Obra, $this>
+     */
+    public function obras(): BelongsToMany
+    {
+        return $this->belongsToMany(Obra::class, 'obra_participante')
+            ->withPivot('porcentaje')
+            ->withTimestamps();
+    }
+
+    /**
+     * Movimientos (cobros y pagos) registrados por este socio.
+     *
+     * @return HasMany<Movimiento, $this>
+     */
+    public function movimientos(): HasMany
+    {
+        return $this->hasMany(Movimiento::class, 'socio_id');
     }
 }
