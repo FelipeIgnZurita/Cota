@@ -16,13 +16,16 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $cliente_id
  * @property string $direccion
+ * @property string|null $descripcion
+ * @property string|null $precio
  * @property EstadoObra $estado
  * @property int|null $tiempo_estimado_dias
  * @property Carbon $fecha_alta
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property bool $anticipo_realizado
  */
-#[Fillable(['cliente_id', 'direccion', 'estado', 'tiempo_estimado_dias', 'fecha_alta'])]
+#[Fillable(['cliente_id', 'direccion', 'descripcion', 'precio', 'estado', 'tiempo_estimado_dias', 'fecha_alta', 'anticipo_realizado'])]
 class Obra extends Model
 {
     /** @use HasFactory<ObraFactory> */
@@ -38,6 +41,8 @@ class Obra extends Model
         return [
             'estado' => EstadoObra::class,
             'fecha_alta' => 'date',
+            'anticipo_realizado' => 'boolean',
+            'precio' => 'decimal:2',
         ];
     }
 
@@ -71,5 +76,25 @@ class Obra extends Model
     public function movimientos(): HasMany
     {
         return $this->hasMany(Movimiento::class);
+    }
+
+    /**
+     * Presupuestos de la obra (se versionan).
+     *
+     * @return HasMany<Presupuesto, $this>
+     */
+    public function presupuestos(): HasMany
+    {
+        return $this->hasMany(Presupuesto::class);
+    }
+
+    /**
+     * Tipos de trabajo de la obra, con su superficie (m²) opcional.
+     *
+     * @return HasMany<ObraTrabajo, $this>
+     */
+    public function trabajos(): HasMany
+    {
+        return $this->hasMany(ObraTrabajo::class);
     }
 }

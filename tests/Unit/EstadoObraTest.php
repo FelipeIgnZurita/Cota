@@ -20,11 +20,11 @@ test('rechaza transiciones inválidas', function () {
     expect(EstadoObra::Aceptada->puedeTransicionarA(EstadoObra::Presupuestando))->toBeFalse();
 });
 
-test('solo se registran movimientos en Aceptada, En obra o Ajuste de cuentas', function () {
-    expect(EstadoObra::Aceptada->permiteMovimientos())->toBeTrue();
+test('solo se registran movimientos desde En obra o Ajuste de cuentas', function () {
     expect(EstadoObra::EnObra->permiteMovimientos())->toBeTrue();
     expect(EstadoObra::AjusteDeCuentas->permiteMovimientos())->toBeTrue();
 
+    expect(EstadoObra::Aceptada->permiteMovimientos())->toBeFalse();
     expect(EstadoObra::Presupuestando->permiteMovimientos())->toBeFalse();
     expect(EstadoObra::Terminada->permiteMovimientos())->toBeFalse();
 });

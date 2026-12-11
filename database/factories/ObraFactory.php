@@ -25,6 +25,7 @@ class ObraFactory extends Factory
             'estado' => EstadoObra::Presupuestando,
             'tiempo_estimado_dias' => fake()->numberBetween(5, 120),
             'fecha_alta' => fake()->dateTimeBetween('-6 months', 'now'),
+            'anticipo_realizado' => fake()->boolean(),
         ];
     }
 }

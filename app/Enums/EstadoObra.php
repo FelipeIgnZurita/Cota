@@ -42,13 +42,14 @@ enum EstadoObra: string
     }
 
     /**
-     * Indica si en una obra en este estado se pueden registrar pagos.
+     * Indica si en una obra en este estado se pueden registrar movimientos.
      *
-     * Solo Aceptada, En obra o Ajuste de cuentas (RN del contexto).
+     * Recién desde En obra (y mientras se saldan las cuentas). El anticipo
+     * se cobra al pasar a En obra.
      */
     public function permiteMovimientos(): bool
     {
-        return in_array($this, [self::Aceptada, self::EnObra, self::AjusteDeCuentas], strict: true);
+        return in_array($this, [self::EnObra, self::AjusteDeCuentas], strict: true);
     }
 
     /**
