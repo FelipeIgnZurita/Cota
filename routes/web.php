@@ -8,8 +8,6 @@ use Illuminate\Support\Facades\Route;
 Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
-
     Route::get('obras', [ObraController::class, 'index'])->name('obras.index');
     Route::get('obras/crear', [ObraController::class, 'create'])->name('obras.create');
     Route::post('obras', [ObraController::class, 'store'])->name('obras.store');
@@ -20,6 +18,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('obras/{obra}/presupuestos/crear', [PresupuestoController::class, 'create'])->name('presupuestos.create');
     Route::post('obras/{obra}/presupuestos', [PresupuestoController::class, 'store'])->name('presupuestos.store');
     Route::get('presupuestos/{presupuesto}', [PresupuestoController::class, 'show'])->name('presupuestos.show');
+    Route::get('presupuestos/{presupuesto}/pdf', [PresupuestoController::class, 'pdf'])->name('presupuestos.pdf');
     Route::get('presupuestos/{presupuesto}/editar', [PresupuestoController::class, 'edit'])->name('presupuestos.edit');
     Route::put('presupuestos/{presupuesto}', [PresupuestoController::class, 'update'])->name('presupuestos.update');
     Route::delete('presupuestos/{presupuesto}', [PresupuestoController::class, 'destroy'])->name('presupuestos.destroy');

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\EstadoObra;
 use App\Models\Movimiento;
 use App\Models\Obra;
 use App\Models\User;
@@ -58,4 +59,14 @@ test('calcula el reparto: quién le tiene que pasar a quién', function () {
     expect($reparto['transferencias'][0]['de'])->toBe('A');
     expect($reparto['transferencias'][0]['a'])->toBe('B');
     expect($reparto['transferencias'][0]['monto'])->toBe('500');
+});
+
+test('al terminar la obra se guarda la fecha de terminada', function () {
+    $obra = Obra::factory()->create(['estado' => EstadoObra::AjusteDeCuentas]);
+
+    expect($obra->fecha_terminada)->toBeNull();
+
+    (new ObraService)->cambiarEstado($obra, EstadoObra::Terminada);
+
+    expect($obra->fresh()->fecha_terminada?->format('Y-m-d'))->toBe(now()->toDateString());
 });

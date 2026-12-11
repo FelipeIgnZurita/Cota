@@ -46,6 +46,7 @@ class ObraController extends Controller
                 'participantes' => $obra->participantes->pluck('name')->all(),
                 'avance' => $service->avance($obra),
                 'fecha_alta' => $obra->fecha_alta->format('Y-m-d'),
+                'fecha_terminada' => $obra->fecha_terminada?->format('Y-m-d'),
                 'anticipo_realizado' => $obra->anticipo_realizado,
             ]);
 

@@ -21,11 +21,12 @@ use Illuminate\Support\Carbon;
  * @property EstadoObra $estado
  * @property int|null $tiempo_estimado_dias
  * @property Carbon $fecha_alta
+ * @property Carbon|null $fecha_terminada
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $anticipo_realizado
  */
-#[Fillable(['cliente_id', 'direccion', 'descripcion', 'precio', 'estado', 'tiempo_estimado_dias', 'fecha_alta', 'anticipo_realizado'])]
+#[Fillable(['cliente_id', 'direccion', 'descripcion', 'precio', 'estado', 'tiempo_estimado_dias', 'fecha_alta', 'fecha_terminada', 'anticipo_realizado'])]
 class Obra extends Model
 {
     /** @use HasFactory<ObraFactory> */
@@ -41,6 +42,7 @@ class Obra extends Model
         return [
             'estado' => EstadoObra::class,
             'fecha_alta' => 'date',
+            'fecha_terminada' => 'date',
             'anticipo_realizado' => 'boolean',
             'precio' => 'decimal:2',
         ];

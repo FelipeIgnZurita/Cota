@@ -39,7 +39,17 @@ test('la contraseña sale de la config y sirve para loguearse', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('obras.index', absolute: false));
+});
+
+test('usa el mail del .env cuando está definido', function () {
+    setSocioPasswords();
+    config()->set('cota.socios.marce.email', 'marcelo@tcaarquitectura.com.ar');
+
+    $this->seed(SociosSeeder::class);
+
+    expect(User::where('email', 'marcelo@tcaarquitectura.com.ar')->where('name', 'Marcelo')->exists())->toBeTrue();
+    expect(User::where('email', 'marce@cota.app')->exists())->toBeFalse();
 });
 
 test('es idempotente: correrlo dos veces no duplica socios', function () {

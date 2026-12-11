@@ -221,3 +221,34 @@ test('actualizar reemplaza los rubros del presupuesto', function () {
     expect(Rubro::where('nombre', 'Viejo')->exists())->toBeFalse();
     expect($presupuesto->fresh()->rubros()->count())->toBe(1);
 });
+
+test('descarga el PDF del presupuesto en los dos modos', function () {
+    $user = User::factory()->create();
+    $obra = obraConParticipante($user);
+    $presupuesto = Presupuesto::factory()->for($obra)->create();
+    $rubro = Rubro::factory()->for($presupuesto)->create();
+    Item::factory()->for($rubro)->create([
+        'tipo' => 'material', 'cantidad' => 2, 'precio_unitario' => 100000, 'bonificado' => false,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('presupuestos.pdf', $presupuesto))
+        ->assertOk()
+        ->assertHeader('content-type', 'application/pdf');
+
+    $this->actingAs($user)
+        ->get(route('presupuestos.pdf', ['presupuesto' => $presupuesto, 'modo' => 'itemizado']))
+        ->assertOk()
+        ->assertHeader('content-type', 'application/pdf');
+});
+
+test('un no participante no puede descargar el PDF', function () {
+    $user = User::factory()->create();
+    $otro = User::factory()->create();
+    $obra = obraConParticipante($user);
+    $presupuesto = Presupuesto::factory()->for($obra)->create();
+
+    $this->actingAs($otro)
+        ->get(route('presupuestos.pdf', $presupuesto))
+        ->assertForbidden();
+});

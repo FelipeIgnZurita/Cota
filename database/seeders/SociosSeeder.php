@@ -12,27 +12,31 @@ class SociosSeeder extends Seeder
      * Crea (o actualiza) los dos socios del estudio.
      *
      * No hay registro público: estos son los únicos usuarios del sistema.
-     * Los emails son la credencial de login y las contraseñas salen del
-     * .env a través de config/cota.php (nunca se escriben en el código).
+     * Los emails son la credencial de login y, al igual que las contraseñas,
+     * salen del .env a través de config/cota.php (nunca se escriben los datos
+     * reales en el código). Si no se define el mail en el .env, se usa uno de
+     * ejemplo para desarrollo y tests.
      * Se usa updateOrCreate por email para que el seeder sea idempotente:
      * correrlo de nuevo no duplica usuarios ni rompe por el email único.
      *
      * `env_var` es solo informativo: el nombre de la variable del .env que
      * hay que definir, para poder darlo en el mensaje de error.
      *
-     * @var list<array{name: string, email: string, config_key: string, env_var: string}>
+     * @var list<array{name: string, email_key: string, email_default: string, password_key: string, env_var: string}>
      */
     private const SOCIOS = [
         [
             'name' => 'Marcelo',
-            'email' => 'marce@cota.app',
-            'config_key' => 'cota.socios.marce.password',
+            'email_key' => 'cota.socios.marce.email',
+            'email_default' => 'marce@cota.app',
+            'password_key' => 'cota.socios.marce.password',
             'env_var' => 'SOCIO_MARCE_PASSWORD',
         ],
         [
             'name' => 'Luciano',
-            'email' => 'lucho@cota.app',
-            'config_key' => 'cota.socios.lucho.password',
+            'email_key' => 'cota.socios.lucho.email',
+            'email_default' => 'lucho@cota.app',
+            'password_key' => 'cota.socios.lucho.password',
             'env_var' => 'SOCIO_LUCHO_PASSWORD',
         ],
     ];
@@ -43,7 +47,8 @@ class SociosSeeder extends Seeder
     public function run(): void
     {
         foreach (self::SOCIOS as $socio) {
-            $password = config($socio['config_key']);
+            $email = config($socio['email_key']) ?: $socio['email_default'];
+            $password = config($socio['password_key']);
 
             if (empty($password)) {
                 throw new RuntimeException(
@@ -53,7 +58,7 @@ class SociosSeeder extends Seeder
             }
 
             User::updateOrCreate(
-                ['email' => $socio['email']],
+                ['email' => $email],
                 [
                     'name' => $socio['name'],
                     'password' => $password,

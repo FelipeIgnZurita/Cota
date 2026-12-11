@@ -92,7 +92,16 @@ class ObraService
             );
         }
 
-        $obra->update(['estado' => $destino]);
+        $cambios = ['estado' => $destino];
+
+        // Al terminar la obra se guarda la fecha; si se reactiva, se limpia.
+        if ($destino === EstadoObra::Terminada) {
+            $cambios['fecha_terminada'] = now()->toDateString();
+        } elseif ($obra->estado === EstadoObra::Terminada) {
+            $cambios['fecha_terminada'] = null;
+        }
+
+        $obra->update($cambios);
     }
 
     /**

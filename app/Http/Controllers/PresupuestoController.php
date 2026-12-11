@@ -11,10 +11,14 @@ use App\Models\Presupuesto;
 use App\Models\Rubro;
 use App\Services\ObraService;
 use App\Services\PresupuestoService;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -96,6 +100,59 @@ class PresupuestoController extends Controller
             'presupuesto' => $this->serializar($presupuesto),
             'totales' => $service->totales($presupuesto),
             'editable' => $this->puedeEditar($presupuesto->obra),
+        ]);
+    }
+
+    /**
+     * Genera el PDF del presupuesto para el cliente.
+     *
+     * Dos modos:
+     * - "comun": lista de rubros (qué se va a hacer), sin precios por fila.
+     * - "itemizado": cada ítem con precio unitario y subtotal.
+     * En ambos casos va el total final y el bloque de condiciones.
+     */
+    public function pdf(Request $request, Presupuesto $presupuesto, PresupuestoService $service): \Illuminate\Http\Response
+    {
+        Gate::authorize('view', $presupuesto->obra);
+
+        $modo = $request->query('modo') === 'itemizado' ? 'itemizado' : 'comun';
+
+        $presupuesto->load(['obra.cliente', 'rubros.items']);
+
+        $totales = $service->totales($presupuesto);
+        $precioPorRubro = collect($totales['rubros'])->keyBy('id');
+
+        $numero = sprintf(
+            '%s / %s / %s',
+            $presupuesto->fecha->format('Y'),
+            str_pad((string) $presupuesto->numero, 3, '0', STR_PAD_LEFT),
+            str_pad((string) $presupuesto->id, 6, '0', STR_PAD_LEFT),
+        );
+
+        $html = view('pdf.presupuesto', [
+            'modo' => $modo,
+            'presupuesto' => $presupuesto,
+            'obra' => $presupuesto->obra,
+            'cliente' => $presupuesto->obra->cliente,
+            'totales' => $totales,
+            'precioPorRubro' => $precioPorRubro,
+            'numero' => $numero,
+        ])->render();
+
+        $options = new Options;
+        $options->set('defaultFont', 'Helvetica');
+        $options->set('isRemoteEnabled', false);
+
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        $nombre = Str::slug("Presupuesto {$presupuesto->obra->direccion} {$modo}");
+
+        return response($dompdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => "attachment; filename=\"{$nombre}.pdf\"",
         ]);
     }
 
